@@ -199,10 +199,21 @@ footer {
   PROJECT NOVA · VERSION 0.1 · INTERFACE PROTOTYPE
 </footer>
 
+
 <script>
 const messages = document.getElementById("messages");
 const question = document.getElementById("question");
 const statusText = document.getElementById("status");
+
+const API_URL = "https://oai.aihorde.net/v1/chat/completions";
+const MODEL = "koboldcpp/Qwen3-0.6B";
+
+const conversation = [
+  {
+    role: "system",
+    content: "You are NOVA, a helpful personal AI assistant. Be friendly, clear, and useful. Keep answers understandable."
+  }
+];
 
 function addMessage(text, type) {
   const div = document.createElement("div");
@@ -212,18 +223,77 @@ function addMessage(text, type) {
   messages.scrollTop = messages.scrollHeight;
 }
 
-function sendMessage() {
+async function sendMessage() {
   const text = question.value.trim();
-
   if (!text) return;
 
   addMessage(text, "user");
   question.value = "";
+  question.disabled = true;
 
-  addMessage(
-    "I received your message! My AI brain has not been connected yet. This is the first interface prototype.",
-    "nova"
-  );
+  conversation.push({ role: "user", content: text });
+
+  statusText.textContent = "NOVA is thinking...";
+
+  try {
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer 0000000000",
+        "X-Title": "NOVA Personal Assistant"
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        messages: conversation,
+        max_tokens: 256,
+        temperature: 0.7
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.error?.message || data.message || "AI service error: " + response.status
+      );
+    }
+
+    const reply = data.choices?.[0]?.message?.content;
+
+    if (!reply) {
+      throw new Error("The AI returned an empty response.");
+    }
+
+    conversation.push({ role: "assistant", content: reply });
+
+    addMessage(reply, "nova");
+    statusText.textContent = "● NOVA ONLINE";
+
+    // Speak NOVA's reply
+    if ("speechSynthesis" in window) {
+      const speech = new SpeechSynthesisUtterance(reply);
+      speech.rate = 0.95;
+      speech.pitch = 1;
+      speechSynthesis.speak(speech);
+    }
+
+    // Keep conversation history manageable
+    if (conversation.length > 13) {
+      conversation.splice(1, 2);
+    }
+
+  } catch (error) {
+    console.error(error);
+    addMessage(
+      "I couldn't connect right now: " + error.message,
+      "nova"
+    );
+    statusText.textContent = "Connection unavailable. Try again.";
+  }
+
+  question.disabled = false;
+  question.focus();
 }
 
 question.addEventListener("keydown", function(event) {
@@ -232,18 +302,18 @@ question.addEventListener("keydown", function(event) {
 
 function speakDemo() {
   if (!("speechSynthesis" in window)) {
-    statusText.textContent = "Speech output isn't supported here.";
+    statusText.textContent = "Speech output isn't supported.";
     return;
   }
 
   const speech = new SpeechSynthesisUtterance(
-    "Hello. I am Nova. My voice system is being tested."
+    "Hello. I am Nova. My voice system is ready."
   );
 
   speech.rate = 0.95;
-  speech.pitch = 1.0;
+  speech.pitch = 1;
+  speechSynthesis.speak(speech);
 
-  window.speechSynthesis.speak(speech);
   statusText.textContent = "NOVA is speaking...";
 }
 
@@ -265,8 +335,7 @@ function listen() {
   statusText.textContent = "Listening...";
 
   recognition.onresult = function(event) {
-    question.value =
-      event.results[0][0].transcript;
+    question.value = event.results[0][0].transcript;
     statusText.textContent = "Voice captured. Press SEND.";
   };
 
