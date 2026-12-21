@@ -1,0 +1,290 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOVA - Personal AI</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #050b14;
+  color: #e7f5ff;
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+}
+
+header {
+  padding: 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #18364b;
+}
+
+.logo {
+  color: #65dcff;
+  font-size: 28px;
+  font-weight: bold;
+  letter-spacing: 5px;
+}
+
+.status {
+  color: #70d9b0;
+  font-size: 12px;
+}
+
+main {
+  max-width: 760px;
+  margin: auto;
+  padding: 30px 18px;
+}
+
+.core {
+  text-align: center;
+  padding: 35px 10px;
+}
+
+.orb {
+  width: 125px;
+  height: 125px;
+  margin: auto;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 48px;
+  color: #80eaff;
+  background: radial-gradient(circle, #174b6a, #071727 70%);
+  border: 2px solid #39caff;
+  box-shadow: 0 0 35px #087caa66;
+}
+
+h1 {
+  color: #7ce5ff;
+  letter-spacing: 3px;
+}
+
+.subtitle {
+  color: #829db1;
+  font-size: 14px;
+}
+
+.chat {
+  background: #0b1725;
+  border: 1px solid #193b52;
+  border-radius: 16px;
+  padding: 18px;
+  min-height: 190px;
+}
+
+.messages {
+  min-height: 145px;
+  max-height: 310px;
+  overflow-y: auto;
+}
+
+.message {
+  padding: 12px;
+  border-radius: 10px;
+  margin: 9px 0;
+  line-height: 1.5;
+  font-size: 14px;
+}
+
+.nova {
+  background: #102d42;
+  border-left: 3px solid #42caff;
+}
+
+.user {
+  background: #1b2939;
+  border-left: 3px solid #8c9bb0;
+}
+
+.controls {
+  display: flex;
+  gap: 9px;
+  margin-top: 15px;
+}
+
+input {
+  min-width: 0;
+  flex: 1;
+  padding: 13px;
+  border-radius: 9px;
+  border: 1px solid #24516c;
+  background: #07111d;
+  color: white;
+  outline: none;
+}
+
+button {
+  padding: 12px 16px;
+  border: 1px solid #39bce9;
+  background: #10334b;
+  color: #8deaff;
+  border-radius: 9px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+button:active {
+  background: #1a5778;
+}
+
+.tools {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+
+footer {
+  text-align: center;
+  color: #526e83;
+  font-size: 11px;
+  padding: 25px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">NOVA</div>
+  <div class="status">● SYSTEM READY</div>
+</header>
+
+<main>
+
+  <section class="core">
+    <div class="orb">N</div>
+    <h1>HELLO, I'M NOVA</h1>
+    <div class="subtitle" id="status">
+      Your personal assistant interface
+    </div>
+  </section>
+
+  <section class="chat">
+    <div class="messages" id="messages">
+      <div class="message nova">
+        Hello! I'm NOVA. My interface is online.
+        My AI connection is not configured yet.
+      </div>
+    </div>
+
+    <div class="controls">
+      <input id="question"
+        type="text"
+        placeholder="Ask NOVA something...">
+
+      <button onclick="sendMessage()">SEND</button>
+    </div>
+  </section>
+
+  <div class="tools">
+    <button onclick="listen()">🎙 SPEAK</button>
+    <button onclick="speakDemo()">🔊 VOICE TEST</button>
+  </div>
+
+</main>
+
+<footer>
+  PROJECT NOVA · VERSION 0.1 · INTERFACE PROTOTYPE
+</footer>
+
+<script>
+const messages = document.getElementById("messages");
+const question = document.getElementById("question");
+const statusText = document.getElementById("status");
+
+function addMessage(text, type) {
+  const div = document.createElement("div");
+  div.className = "message " + type;
+  div.textContent = text;
+  messages.appendChild(div);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function sendMessage() {
+  const text = question.value.trim();
+
+  if (!text) return;
+
+  addMessage(text, "user");
+  question.value = "";
+
+  addMessage(
+    "I received your message! My AI brain has not been connected yet. This is the first interface prototype.",
+    "nova"
+  );
+}
+
+question.addEventListener("keydown", function(event) {
+  if (event.key === "Enter") sendMessage();
+});
+
+function speakDemo() {
+  if (!("speechSynthesis" in window)) {
+    statusText.textContent = "Speech output isn't supported here.";
+    return;
+  }
+
+  const speech = new SpeechSynthesisUtterance(
+    "Hello. I am Nova. My voice system is being tested."
+  );
+
+  speech.rate = 0.95;
+  speech.pitch = 1.0;
+
+  window.speechSynthesis.speak(speech);
+  statusText.textContent = "NOVA is speaking...";
+}
+
+function listen() {
+  const Recognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!Recognition) {
+    statusText.textContent =
+      "Voice recognition isn't supported by this browser.";
+    return;
+  }
+
+  const recognition = new Recognition();
+  recognition.lang = "en-IN";
+  recognition.interimResults = false;
+
+  statusText.textContent = "Listening...";
+
+  recognition.onresult = function(event) {
+    question.value =
+      event.results[0][0].transcript;
+    statusText.textContent = "Voice captured. Press SEND.";
+  };
+
+  recognition.onerror = function() {
+    statusText.textContent =
+      "Voice recognition unavailable. Try typing.";
+  };
+
+  recognition.onend = function() {
+    if (statusText.textContent === "Listening...") {
+      statusText.textContent = "Ready.";
+    }
+  };
+
+  recognition.start();
+}
+</script>
+
+</body>
+</html>
+
